@@ -402,8 +402,8 @@ Suggested commit message: "Add reservation flow, My purchases and web container"
 - 11.5 If a test finds a bug, fix it. Ask before changing anything already decided in the docs.
 
 **Done when**
-- [ ] All tests pass and the typecheck passes.
-- [ ] Every FR has a passing test or a documented manual check.
+- [x] All tests pass and the typecheck passes.
+- [x] Every FR has a passing test or a documented manual check.
 
 Suggested commit message: "Add remaining tests".
 
