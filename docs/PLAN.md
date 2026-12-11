@@ -380,9 +380,9 @@ Suggested commit message: "Add web scaffold, login, countdown hook and offers pa
 - 10.5 Web Dockerfile: build with Vite, serve with nginx, pass `/api` to the server. Add `web` to compose.
 
 **Done when**
-- [ ] Web typecheck passes.
-- [ ] Full flow works by hand: reserve, pay (succeed), see Confirmed; reserve, wait for expiry, see Expired.
-- [ ] `docker compose up --build` serves the whole system; both test players see only their own purchases.
+- [x] Web typecheck passes.
+- [x] Full flow works by hand: reserve, pay (succeed), see Confirmed; reserve, wait for expiry, see Expired.
+- [x] `docker compose up --build` serves the whole system; both test players see only their own purchases.
 
 Suggested commit message: "Add reservation flow, My purchases and web container".
 
