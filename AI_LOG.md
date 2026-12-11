@@ -446,3 +446,13 @@ no need to add the duplicate prompt. yes remove the stale notes from docs/brief.
 Removed the stale "Notes for us" from `docs/brief.md`. Added a short note at the top of `AI_LOG.md` saying two messages were added late at the end. Did not add the duplicate prompt. Committed and pushed.
 
 ---
+
+### User
+
+are you sure you added everythign to ai_log.md?
+
+### Assistant
+
+Checked every message you sent against the log again. Everything is in, except the duplicate build-plan prompt you said to skip. The only thing missing was this question, which is added here. The late entries sit at the end, as noted at the top.
+
+---
