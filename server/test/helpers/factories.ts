@@ -23,6 +23,17 @@ export async function createPlayers(pool: Pool, count: number): Promise<string[]
   return rows.map((row) => row.id);
 }
 
+/** Starts a session for each player, so tests can call the API as them. Returns one token per player. */
+export async function createSessions(pool: Pool, playerIds: string[]): Promise<string[]> {
+  const tokens = playerIds.map(() => randomUUID());
+  await pool.query(
+    `INSERT INTO sessions (token, player_id, created_at)
+     SELECT t.token, t.player_id, $3 FROM unnest($1::text[], $2::uuid[]) AS t(token, player_id)`,
+    [tokens, playerIds, new Date('2026-12-11T12:00:00Z')],
+  );
+  return tokens;
+}
+
 export async function createGame(pool: Pool): Promise<string> {
   const { rows } = await pool.query<{ id: string }>(`INSERT INTO games (name) VALUES ($1) RETURNING id`, [
     `Test game ${randomUUID()}`,

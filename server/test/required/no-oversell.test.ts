@@ -1,9 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { buildApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config.js';
 import { SoldOutError } from '../../src/errors.js';
 import { createInventoryService } from '../../src/services/inventory.service.js';
 import { createTestPool } from '../helpers/db.js';
 import { FakeClock } from '../helpers/fakeClock.js';
-import { createOffer, createPlayers } from '../helpers/factories.js';
+import { createOffer, createPlayers, createSessions } from '../helpers/factories.js';
 import { assertInvariants } from '../helpers/invariants.js';
 
 describe('No oversell (FR-15)', () => {
@@ -41,5 +43,39 @@ describe('No oversell (FR-15)', () => {
       [offerId],
     );
     expect(reservations.rows[0]!.total).toBe(20);
+  });
+
+  // The same test through the real HTTP route: 200 logged-in players call POST /api/reservations at once.
+  it('200 parallel POST /api/reservations from different logged-in players give exactly 20 reservations', async () => {
+    const clock = new FakeClock('2026-12-11T12:00:00Z');
+    const app = buildApp({ pool, clock, config: loadConfig({}) });
+    try {
+      const offerId = await createOffer(pool, {
+        stockTotal: 20,
+        opensAt: new Date('2026-12-11T11:00:00Z'),
+      });
+      const playerIds = await createPlayers(pool, 200);
+      const tokens = await createSessions(pool, playerIds);
+
+      const replies = await Promise.all(
+        tokens.map((token) =>
+          app.inject({
+            method: 'POST',
+            url: '/api/reservations',
+            headers: { authorization: `Bearer ${token}` },
+            payload: { offerId, quantity: 1 },
+          }),
+        ),
+      );
+
+      expect(replies.filter((reply) => reply.statusCode === 201)).toHaveLength(20);
+      const refused = replies.filter((reply) => reply.statusCode === 409);
+      expect(refused).toHaveLength(180);
+      for (const reply of refused) expect(reply.json().error.code).toBe('sold_out');
+
+      await assertInvariants(pool, offerId);
+    } finally {
+      await app.close();
+    }
   });
 });

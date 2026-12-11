@@ -289,8 +289,8 @@ Suggested commit message: "Add offers API with search and filters".
 - 7.4 Webhook route: validate, call `webhook.service`, no login (Q14).
 
 **Done when**
-- [ ] The HTTP 200-request test passes.
-- [ ] Every route is thin: validate, call a service, reply.
+- [x] The HTTP 200-request test passes.
+- [x] Every route is thin: validate, call a service, reply.
 
 Suggested commit message: "Add reservation, purchases and webhook routes".
 
