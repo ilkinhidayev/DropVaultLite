@@ -5,7 +5,7 @@
 import { quantitySchema } from '@dropvault/shared';
 import type { Clock } from '../clock.js';
 import * as repo from '../db/inventory.repo.js';
-import type { Pool } from '../db/pool.js';
+import type { DbClient, Pool } from '../db/pool.js';
 import { withTx } from '../db/tx.js';
 import { InvalidQuantityError, NotFoundError, NotOpenError, SoldOutError } from '../errors.js';
 
@@ -67,7 +67,45 @@ export function createInventoryService({ pool, clock, holdMinutes }: InventoryDe
     }
   }
 
-  return { reserve };
+  // ---- Operations used by the webhook service. They run inside the caller's transaction. ----
+
+  /**
+   * Locks the offer first, then releases overdue holds, then locks and returns the
+   * reservation. Because overdue holds are released before we read it, an `active`
+   * reservation past its time comes back as `expired`. Returns null if it does not exist.
+   */
+  async function lockReservationForPayment(
+    client: DbClient,
+    reservationId: string,
+    now: Date,
+  ): Promise<repo.ReservationRow | null> {
+    const offerId = await repo.findReservationOfferId(client, reservationId);
+    if (!offerId) return null;
+    await repo.lockOffer(client, offerId);
+    await repo.releaseOverdue(client, offerId, now);
+    return repo.lockReservation(client, reservationId);
+  }
+
+  /** In-time payment: the units move from reserved to sold. */
+  function confirmSale(client: DbClient, reservation: repo.ReservationRow, now: Date): Promise<void> {
+    return repo.confirmReservation(client, reservation, now);
+  }
+
+  /** Failed payment: the reservation fails and its units are released. */
+  function releaseAfterFailedPayment(client: DbClient, reservation: repo.ReservationRow, now: Date): Promise<void> {
+    return repo.failReservation(client, reservation, now);
+  }
+
+  /**
+   * Late payment on an expired reservation: the same conditional take as a normal
+   * reserve (same rule, same statement), but adding straight to `sold` because the
+   * money is already paid. Returns false if someone else already took the units.
+   */
+  function takeForLatePayment(client: DbClient, reservation: repo.ReservationRow, now: Date): Promise<boolean> {
+    return repo.takeUnits(client, reservation.offerId, reservation.quantity, 'sold', now);
+  }
+
+  return { reserve, lockReservationForPayment, confirmSale, releaseAfterFailedPayment, takeForLatePayment };
 }
 
 export type InventoryService = ReturnType<typeof createInventoryService>;

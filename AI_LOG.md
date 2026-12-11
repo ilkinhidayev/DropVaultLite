@@ -301,3 +301,17 @@ ok approved, 5433 and workspaces fine. dont wait for me between phases, go throu
 Updated `CLAUDE.md` for the new rules (commit each phase myself, stop only after Phase 2 and Phase 4). Built Phases 0, 1 and 2, one commit each. Phase 0: monorepo, PostgreSQL container on port 5433, shared types and schemas. Phase 1: database schema with all constraints, clock, config, migration runner, test helpers. Phase 2: inventory reserve (lock the offer, release overdue holds, conditional take, record the hold) and the required no-oversell test, which passes (5 runs in a row). I also proved the test has teeth: with the conditional check and the CHECK constraint removed, all 200 requests succeeded and the test failed; everything was restored afterwards. Your manual 20-run stability check in Phase 2 is still open. Stopped after Phase 2 for review.
 
 ---
+
+### User
+so you can see the test results and add it to our ai log file:
+
+[Pasted terminal output. Condensed in this log by the assistant: the full text was 20 near-identical blocks and was not copied line by line.]
+Command run: `for i in $(seq 20); do npm test -w server; done`
+Result: all 20 runs printed `✓ test/required/no-oversell.test.ts (1 test)` and `Test Files 1 passed (1)`, `Tests 1 passed (1)`. The 200-request test took between 312 ms and 381 ms per run. Runs started between 01:51:10 and 01:51:23.
+
+continue with 3 and 4. stop after 4.
+
+### Assistant
+Recorded the 20-run result above (20 of 20 passed) and ticked the manual stability check in `PLAN.md`. Phase 3: added one reusable "available units" calculation that counts holds past their time as free, with the time passed in from our Clock, so units come back with no reserve call and no timer. Phase 4: added the webhook service (duplicate recognized by event id, one order per reservation, first final result wins, late payment confirmed only if the units are still free, otherwise "Paid, needs refund") and the required expiry and duplicate-webhook test. The stock moves for webhooks live in the inventory service and repo, and no stock SQL is outside `inventory.repo.ts`. Both required tests pass 5 runs in a row (4 tests in total), and the typecheck passes. I also ran a throwaway script, not committed, that confirmed the other webhook rules: failed then succeeded, succeeded then failed, late payment with free units, late payment after someone else took them, a second late payment with a new event id, failed after expiry then succeeded, an active reservation past its time, two late payments racing for the last unit, and an unknown reservation. Stopped after Phase 4 for review.
+
+---

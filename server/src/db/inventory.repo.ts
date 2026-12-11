@@ -103,3 +103,67 @@ export async function insertReservation(
     expiresAt: row.expires_at,
   };
 }
+
+// ---- Operations used by payment webhooks (Phase 4) ----
+
+/** Reads the offer a reservation belongs to, without locking. Used to find the offer to lock first. */
+export async function findReservationOfferId(client: DbClient, reservationId: string): Promise<string | null> {
+  const result = await client.query<{ offer_id: string }>('SELECT offer_id FROM reservations WHERE id = $1', [
+    reservationId,
+  ]);
+  return result.rows[0]?.offer_id ?? null;
+}
+
+/** Locks one reservation row and returns it. Call this only after the offer row is locked. */
+export async function lockReservation(client: DbClient, reservationId: string): Promise<ReservationRow | null> {
+  const result = await client.query<{
+    id: string;
+    offer_id: string;
+    player_id: string;
+    quantity: number;
+    status: ReservationStatus;
+    created_at: Date;
+    expires_at: Date;
+  }>(
+    `SELECT id, offer_id, player_id, quantity, status, created_at, expires_at
+       FROM reservations WHERE id = $1 FOR UPDATE`,
+    [reservationId],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    offerId: row.offer_id,
+    playerId: row.player_id,
+    quantity: row.quantity,
+    status: row.status,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+  };
+}
+
+/** A paid, in-time reservation becomes confirmed: its units move from reserved to sold. */
+export async function confirmReservation(client: DbClient, reservation: ReservationRow, now: Date): Promise<void> {
+  const changed = await client.query(
+    `UPDATE reservations SET status = 'confirmed', resolved_at = $2 WHERE id = $1 AND status = 'active'`,
+    [reservation.id, now],
+  );
+  if (changed.rowCount !== 1) throw new Error(`Reservation ${reservation.id} is not active`);
+  await client.query('UPDATE offers SET reserved = reserved - $2, sold = sold + $2 WHERE id = $1', [
+    reservation.offerId,
+    reservation.quantity,
+  ]);
+}
+
+/** A failed payment: the reservation fails and its units go back to stock right away. */
+export async function failReservation(client: DbClient, reservation: ReservationRow, now: Date): Promise<void> {
+  const changed = await client.query(
+    `UPDATE reservations SET status = 'failed', resolved_at = $2 WHERE id = $1 AND status = 'active'`,
+    [reservation.id, now],
+  );
+  if (changed.rowCount !== 1) throw new Error(`Reservation ${reservation.id} is not active`);
+  await client.query('UPDATE offers SET reserved = reserved - $2 WHERE id = $1', [
+    reservation.offerId,
+    reservation.quantity,
+  ]);
+}

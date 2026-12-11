@@ -206,7 +206,7 @@ Suggested commit message: "Add lazy expiry and availability calculation".
 - 4.4 Write the required test right after the code and make it pass. (The guard test is written in Phase 11.)
 
 **Done when**
-- [ ] The required test passes (expiry and duplicate webhook), the no-oversell test still passes, and `assertInvariants` is clean.
+- [x] The required test passes (expiry and duplicate webhook), the no-oversell test still passes, and `assertInvariants` is clean.
 
 Suggested commit message: "Add webhook handling, late payment and duplicate protection".
 
