@@ -231,3 +231,57 @@ yes i approve. commit both documents and stop
 Committed `docs/DECISIONS.md`, the updated `docs/architecture.md`, the `CLAUDE.md` rename and the log. Stopped.
 
 ---
+
+### User
+Now let's make the build plan. Please write docs/PLAN.md based on requirements.md, architecture.md and DECISIONS.md.
+
+- Split the work into phases. Start with the most important part: the stock logic and the two required tests. UI comes at the end.
+- For each phase write the goal, which FRs it covers, which files it touches, which tests we write first, and a "done when" checklist.
+- One phase should be small enough for one commit.
+-Inside each phase, break the work into tasks and subtasksh
+Follow the folder structure in architecture.md. Keep the code modular: shared types in one place, stock logic in one place, reusable components and hooks in the web app.
+
+### Assistant
+Wrote `docs/PLAN.md`: 16 phases (0–15), each with goal, FRs, files, tests first, tasks and subtasks, and a "done when" checklist, one commit per phase. Order: scaffold, shared types, database, inventory + no-oversell test (phase 3), lazy expiry, webhooks + second required test (phase 5), login and seed, APIs, payments, Docker, then the web app, then README and final checks. Includes an FR-to-phase table, a cut order, and the optional items. Not committed. Stopped for review.
+
+---
+
+### User
+The web app is required in the brief (must work), so it can't be cut. If we are short on time, the UI stays plain, but it must work.
+Only the optional items go to the cut list.
+Running the 200-request test 20 times - I'll do it once by hand in phase 3 to check it's stable. Don't put 20 runs in the test suite.
+Keep the HTTP version of the 200-request test in phase 8.
+Add a time estimate to each phase. If the total is more than 4 hours, merge the small phases.
+
+### User
+Update the plan and stop.
+
+### Assistant
+Updated `docs/PLAN.md`: (1) the web app is never cut; the UI may stay plain but must work, and only optional items are cut; (2) the 20-run stability check is a manual step for the user in the inventory phase, not part of the test suite (the final check runs all tests once); (3) the HTTP version of the 200-request test is kept in the routes phase; (4) added a time estimate per phase. The first version totaled about 4 h 15 min, so the small phases were merged: 16 phases became 12 (0–11), total 235 min (3 h 55 min). Phase numbers shifted: the old phases 3, 8 and 13 are now 2, 7 and 10. Not committed. Stopped.
+
+---
+
+### User
+ok plan looks good but one change. I dont want tests first in every phase, only for the risky parts. write the 200 request test right after the stock code, and the expiry + duplicate webhook test right after the webhook code. other tests can wait until the end. update PLAN.md for this and commit it.
+then write CLAUDE.md with our working rules, keep it short. read the docs and PLAN.md before every task, one phase at a time, tell me your plan first and wait for my ok. run the existing tests and typecheck before you say its done. when a phase is done tick the boxes in PLAN.md and stop, I'll review and commit myself. ask me before adding packages or changing anything already decided in the docs. also add the main rules from architecture and decisions (stock locks the offer first, time only from our clock, purchase only confirmed by webhook, players only see their own purchases). update AI_log.md also
+
+### Assistant
+Updated `docs/PLAN.md`: tests are now written only for the risky parts, right after their code (200-request test in Phase 2, expiry + duplicate-webhook test in Phase 4, HTTP version of the 200-request test in Phase 7); all other tests moved to a new Phase 11 "Remaining tests", and Finish became Phase 12. Total time unchanged at 235 min. Committed `docs/PLAN.md` as `1785d3f` ("Add build plan"). Wrote `CLAUDE.md` with the working rules and the main rules from the architecture and decisions. Updated this log. `CLAUDE.md` and this log are not committed; the user reviews and commits.
+
+---
+
+### User
+two changes in CLAUDE.md. keep the AI_LOG rule but make it stricter: only add new entries at the end, copy my message exactly word for word, and never change or delete older entries. also move DECISIONS.md and AI_LOG.md to the repo root, because the brief lists them as main deliverables, and update the paths in all docs. then stop.
+
+### Assistant
+Made the AI_LOG rule in `CLAUDE.md` stricter: new entries only at the end, the user's message copied word for word, older entries never changed or deleted. Moved `DECISIONS.md` and `AI_LOG.md` from `docs/` to the repo root and updated the paths in `CLAUDE.md` and `docs/PLAN.md` (the other docs only use the bare file names, so they needed no change). Older log entries were left untouched, so they still mention the old `docs/` paths. Not committed. Stopped.
+
+---
+
+### User
+first commit everything
+
+### Assistant
+Committed all pending changes: the stricter AI_LOG rule in `CLAUDE.md`, `DECISIONS.md` and `AI_LOG.md` moved to the repo root, and updated paths in `docs/PLAN.md`.
+
+---

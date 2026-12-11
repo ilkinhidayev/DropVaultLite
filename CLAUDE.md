@@ -1,0 +1,26 @@
+# DropVault Lite — Working rules
+
+A small store for limited in-game offer drops (hiring test task). Stack: React + TypeScript, Node.js + TypeScript, Fastify, PostgreSQL, Zod, Vitest, TanStack Query. Everything runs with `docker compose`. Write everything in English: replies, code, docs.
+
+## How we work
+- **Read first.** Before every task, read `docs/requirements.md`, `docs/architecture.md`, `DECISIONS.md` (repo root) and `docs/PLAN.md`.
+- **One phase at a time.** Tell me your plan first and wait for my OK before writing code.
+- **Tests only for risky parts**, right after their code, as `docs/PLAN.md` says. All other tests are written in Phase 11.
+- **Before you say a phase is done,** run the existing tests and the typecheck.
+- **When a phase is done,** tick its boxes in `docs/PLAN.md` and stop. I review and commit myself. Do not commit.
+- **Ask me first** before adding a package or changing anything already decided in the docs.
+- **Log every exchange** in `AI_LOG.md` (repo root). Only add new entries at the end of the file. Copy my message exactly, word for word. Never change or delete older entries. Add the entry after the work succeeded: my message, then a short summary of what you did.
+- Keep replies short and plain.
+
+## Main rules
+- **Stock:** every stock operation locks the offer row first, then its reservations. All stock logic lives only in `server/src/services/inventory.service.ts` and `server/src/db/inventory.repo.ts`. Nothing else writes `offers.reserved`, `offers.sold` or `reservations.status`.
+- **Time:** only from our `Clock`, passed into SQL as a parameter. SQL never uses `now()` or `current_timestamp`, and no column default uses them.
+- **Purchases:** confirmed only by the payment webhook, never by the browser redirect or the frontend.
+- **Privacy:** a player sees only their own purchases. The player comes from the session token, never from a request parameter. Enforced on the server.
+- **Webhooks:** a duplicate is recognized by its event id, plus one order per reservation. The first final result wins. A late payment is confirmed only if the units are still free; otherwise the order is "Paid, needs refund".
+- **Data:** prices in cents, times in UTC.
+
+## Structure
+- Types and Zod schemas live only in `shared/`.
+- Server: routes only read the request and call a service; business rules in `services/`; all SQL in `db/`.
+- Web: reusable components in `components/`, reusable hooks in `hooks/`, one `useCountdown` for every countdown.

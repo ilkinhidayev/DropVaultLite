@@ -12,7 +12,7 @@ Based on `requirements.md` (FR-1…FR-16), `architecture.md` and `DECISIONS.md`.
   - Routes only read the request and call a service. SQL lives only in `server/src/db/`.
   - Web: pages stay thin; reusable components in `components/`, reusable hooks in `hooks/`, one `useCountdown`.
 - **Time:** all code reads time from the `Clock`; SQL never uses `now()`.
-- **After each turn:** append the exchange to `docs/AI_LOG.md`.
+- **After each turn:** add the exchange at the end of `AI_LOG.md` (repo root). Never change older entries.
 - **Before Phase 0:** `CLAUDE.md` is written; it holds these working rules.
 
 ## Time estimate
@@ -413,7 +413,7 @@ Suggested commit message: "Add remaining tests".
 **Goal:** everything the brief lists as deliverables, and one full check from a clean start.
 **FRs:** deliverables (section 5 of the brief).
 
-**Files:** `README.md`, `CLAUDE.md`, `docs/DECISIONS.md` (check against the code), `docs/AI_LOG.md`.
+**Files:** `README.md`, `CLAUDE.md`, `DECISIONS.md` (check against the code), `AI_LOG.md`.
 
 **Tasks**
 - 12.1 `README.md`: what it is, how to run it in 3 commands or fewer, test logins, how to run the tests, how to reseed, what we cut.
