@@ -2,6 +2,8 @@
 
 Log of the conversation between the user and Claude. User prompts are recorded word for word and in order; assistant replies are short summaries. Updated after every exchange.
 
+Note: two messages ("did you commit between each phases/" and "are you commiting between the phases") were missed when they were sent. They were added late, at the end of this file.
+
 ---
 
 ## 2026-12-11
@@ -432,5 +434,15 @@ final check before I submit: go through section 5 of the brief and make sure eve
 ### Assistant
 
 Checked section 5 of the brief against the repo, the GitHub repo and the git history. Compared every message you sent with this log. Two messages were missing and were added above, as late entries at the end. Nothing else was changed. Open points were reported to you for a decision.
+
+---
+
+### User
+
+no need to add the duplicate prompt. yes remove the stale notes from docs/brief.md. for the late entries, add one short note at the top of AI_LOG.md that two messages were added late at the end. then commit and push.
+
+### Assistant
+
+Removed the stale "Notes for us" from `docs/brief.md`. Added a short note at the top of `AI_LOG.md` saying two messages were added late at the end. Did not add the duplicate prompt. Committed and pushed.
 
 ---

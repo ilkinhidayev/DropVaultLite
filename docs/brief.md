@@ -95,10 +95,3 @@ Numbered stock, gifting, full back office, design-system work, scale write-up, r
 2. **Live session (45 min).** You walk them through your code and decisions, then work on your own system live with Claude. Your result comes from this session.
 
 Your written answers are not scored on their own. They must match your code, and they will question you on them live.
-
----
-
-## Notes for us (not part of the PDF)
-- The brief names the log file `AI_LOG.md`; our working log is currently `ai_log.md`. Needs a decision on the final name (the brief wants prompts word for word and in order).
-- Our local `claude.md` is empty; the brief requires a real `CLAUDE.md`.
-- This folder is not a git repo yet; a real, non-squashed commit history is required.
