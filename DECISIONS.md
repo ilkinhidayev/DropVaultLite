@@ -56,3 +56,22 @@ Stock rules hold in both cases.
 
 ## AI workflow
 
+
+I used Claude Code to build this, and a separate Claude chat as an advisor. The advisor checked Claude Code's output and helped me write prompts.
+
+### How I set it up
+- I did not start with code. I made Claude write the requirements, then the architecture, then the decisions, then the plan. I reviewed and changed each one before we moved on.
+- Next to every requirement, I had Claude add the section of the brief it comes from. This way nothing extra gets in.
+- Then we wrote `CLAUDE.md` with our working rules.
+- The risky parts, stock and webhooks, I stopped and reviewed myself.
+- The rest Claude built phase by phase, with one commit per phase.
+
+### Where Claude was wrong
+- **Stock update.** Claude first said one atomic update on the offer row is enough. Then we chose lazy expiry, and I asked how expired holds stop counting inside that one update. Claude saw it did not work, because expired holds were still in the reserved counter. We changed it: lock the offer first, release expired holds, then check and take, all in one transaction.
+- **Does the 200 test work?** To be sure the test really catches oversell, I had Claude remove the stock check for a moment. The test failed. Then we put the check back.
+
+### Smaller things I caught
+- Claude added a rule that all pages need login. The brief does not say that, so I removed it.
+- Claude edited `AI_LOG.md` after I told it not to.
+- Claude added some packages without asking.
+- The guard test stayed in the plan after I asked to remove it. In the end I kept it, because it checks the "stock logic in one place" rule.
