@@ -16,5 +16,45 @@ services:
       timeout: 3s
       retries: 30
 
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-dropvault}:${POSTGRES_PASSWORD:-dropvault}@db:5432/${POSTGRES_DB:-dropvault}
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-dropvault}:${POSTGRES_PASSWORD:-dropvault}@db:5432/dropvault_test
+      HOLD_MINUTES: ${HOLD_MINUTES:-5}
+      PORT: 3000
+      # The server calls the payment service by its service name; the webhook comes back the same way.
+      PAYMENTS_URL: http://payments:4000
+      WEBHOOK_URL: http://server:3000/api/webhooks/payments
+      WEB_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  payments:
+    build:
+      context: .
+      dockerfile: payments/Dockerfile
+    environment:
+      PORT: 4000
+      # The address the player's browser uses to open the pay page.
+      PUBLIC_URL: http://localhost:4000
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
 volumes:
   pgdata:

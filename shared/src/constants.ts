@@ -31,5 +31,7 @@ export const ERROR_CODES = [
   'invalid_request',
   'unauthorized',
   'not_found',
+  'reservation_not_active',
+  'payment_unavailable',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

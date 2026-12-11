@@ -317,10 +317,10 @@ Suggested commit message: "Add reservation, purchases and webhook routes".
 - 8.6 Server start: apply migrations; seed when the database is empty. `docker compose run --rm server npm run reseed` works.
 
 **Done when**
-- [ ] By hand: pressing succeed confirms the purchase through the webhook; the browser redirect alone does not.
-- [ ] Duplicate demo works through "resend".
-- [ ] A clean start works with one command, and the existing tests pass inside Docker.
-- [ ] The backend is complete: from here only the web app is missing.
+- [x] By hand: pressing succeed confirms the purchase through the webhook; the browser redirect alone does not.
+- [x] Duplicate demo works through "resend".
+- [x] A clean start works with one command, and the existing tests pass inside Docker.
+- [x] The backend is complete: from here only the web app is missing.
 
 Suggested commit message: "Add mock payment provider, checkout and docker compose for the backend".
 

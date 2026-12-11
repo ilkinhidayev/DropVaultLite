@@ -36,6 +36,18 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class ReservationNotActiveError extends AppError {
+  constructor() {
+    super('reservation_not_active', 409, 'This reservation can no longer be paid.');
+  }
+}
+
+export class PaymentUnavailableError extends AppError {
+  constructor() {
+    super('payment_unavailable', 502, 'The payment provider is not available. Please try again.');
+  }
+}
+
 export class InvalidRequestError extends AppError {
   constructor(message = 'The request is not valid.') {
     super('invalid_request', 400, message);
