@@ -325,3 +325,13 @@ ok good, continue with 5 to 12. stop at the end.
 Built Phases 5 to 12, one commit each, running the typecheck and tests before every commit. Phase 5: login, sessions, seed data (40 offers, two players, two drops that open a few minutes after seeding). Phase 6: offers API with search and filters. Phase 7: reservation, purchases and webhook routes, plus the HTTP version of the 200-request test. Phase 8: mock payment service, checkout and Docker for the backend. Phase 9: web app with login, countdown hook and offers page. Phase 10: reserve and pay flow, My purchases, and the web container. Phase 11: all remaining tests (shared 30, server 119, payments 12, web 67). Phase 12: README, final CLAUDE.md, and a full check from a wiped start (`docker compose down -v`, `up --build`, all tests, demo walkthrough). Fixed along the way: an empty JSON body on POST was rejected, container health checks used the wrong local address, and the Docker test image was missing the payments code. Stopped at the end as asked.
 
 ---
+
+### User
+
+condensed is fine, just add a note that the output was shortened.
+
+### Assistant
+
+Noted here, because older entries are never changed: the pasted output of the 20 test runs in the earlier entry (the "continue with 3 and 4" message) was shortened in this log. The full paste is not kept. The result it showed was 20 of 20 runs passing.
+
+---
