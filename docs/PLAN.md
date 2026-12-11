@@ -138,10 +138,10 @@ Suggested commit message: "Add database schema, clock and test helpers".
 - 2.3 Write the no-oversell test right after the code and make it pass. Then you run the no-oversell test by hand to check it is stable (see below).
 
 **Done when**
-- [ ] The no-oversell test passes.
+- [x] The no-oversell test passes.
 - [ ] **Manual stability check, done by you once:** run the no-oversell test about 20 times in a row from the terminal. This is not part of the test suite and is not automated.
-- [ ] No code outside `inventory.repo.ts` writes `offers.reserved` or `offers.sold`.
-- [ ] Invariant helper reports clean after every test.
+- [x] No code outside `inventory.repo.ts` writes `offers.reserved` or `offers.sold`.
+- [x] Invariant helper reports clean after every test.
 
 Suggested commit message: "Add inventory reserve and no-oversell test".
 

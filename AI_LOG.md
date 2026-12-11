@@ -293,3 +293,11 @@ lets start phase 0 from PLAN.md, follow CLAUDE.md
 Read the docs and Phase 0 of `PLAN.md`, checked the machine (Node 22, npm 10, Docker 29 with Compose are installed). Per `CLAUDE.md`, presented my Phase 0 plan with the package list and two small questions, and am waiting for the user's OK before writing anything.
 
 ---
+
+### User
+ok approved, 5433 and workspaces fine. dont wait for me between phases, go through PLAN.md till the end. after each phase run tests, tick boxes and commit yourself. stop only after phase 2 and phase 4, I want to review those. if something is unclear ask me.
+
+### Assistant
+Updated `CLAUDE.md` for the new rules (commit each phase myself, stop only after Phase 2 and Phase 4). Built Phases 0, 1 and 2, one commit each. Phase 0: monorepo, PostgreSQL container on port 5433, shared types and schemas. Phase 1: database schema with all constraints, clock, config, migration runner, test helpers. Phase 2: inventory reserve (lock the offer, release overdue holds, conditional take, record the hold) and the required no-oversell test, which passes (5 runs in a row). I also proved the test has teeth: with the conditional check and the CHECK constraint removed, all 200 requests succeeded and the test failed; everything was restored afterwards. Your manual 20-run stability check in Phase 2 is still open. Stopped after Phase 2 for review.
+
+---
