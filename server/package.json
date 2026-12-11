@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
+    "migrate": "tsx src/db/migrate.cli.ts",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {

@@ -103,9 +103,9 @@ Suggested commit message: "Scaffold monorepo, database container and shared type
   - `assertInvariants(offerId)`: stock not below zero, `reserved + sold <= stock_total`, counters equal the sum of the right reservations and orders.
 
 **Done when**
-- [ ] Typecheck passes.
-- [ ] `grep` finds no `now()` in migrations or queries.
-- [ ] Migrations apply to an empty database in one command.
+- [x] Typecheck passes.
+- [x] `grep` finds no `now()` in migrations or queries.
+- [x] Migrations apply to an empty database in one command.
 
 Suggested commit message: "Add database schema, clock and test helpers".
 
