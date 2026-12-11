@@ -427,8 +427,8 @@ Suggested commit message: "Add remaining tests".
 - 12.6 Git history is real: one commit per phase, no squashing. `AI_LOG.md` is complete.
 
 **Done when**
-- [ ] A clean clone runs from the README in 3 commands or fewer.
-- [ ] The "what we cut" list in the README is honest.
+- [x] A clean clone runs from the README in 3 commands or fewer.
+- [x] The "what we cut" list in the README is honest.
 
 Suggested commit message: "Add README, CLAUDE.md and final checks".
 

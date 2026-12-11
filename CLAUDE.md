@@ -24,3 +24,10 @@ A small store for limited in-game offer drops (hiring test task). Stack: React +
 - Types and Zod schemas live only in `shared/`.
 - Server: routes only read the request and call a service; business rules in `services/`; all SQL in `db/`.
 - Web: reusable components in `components/`, reusable hooks in `hooks/`, one `useCountdown` for every countdown.
+
+## Run and test
+- Start everything: `docker compose up --build` (web http://localhost:8080, API :3000, payments :4000).
+- Tests need the database: `docker compose up -d db --wait`, then `npm test` and `npm run typecheck`.
+- Reset demo data: `docker compose run --rm server npm run reseed`.
+- Required tests: `server/test/required/`. Test logins: alice / bob, password `password123`.
+- Layout: `shared/` (types, Zod), `server/` (routes → services → db), `payments/` (mock provider), `web/` (React).

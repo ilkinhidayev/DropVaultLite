@@ -315,3 +315,13 @@ continue with 3 and 4. stop after 4.
 Recorded the 20-run result above (20 of 20 passed) and ticked the manual stability check in `PLAN.md`. Phase 3: added one reusable "available units" calculation that counts holds past their time as free, with the time passed in from our Clock, so units come back with no reserve call and no timer. Phase 4: added the webhook service (duplicate recognized by event id, one order per reservation, first final result wins, late payment confirmed only if the units are still free, otherwise "Paid, needs refund") and the required expiry and duplicate-webhook test. The stock moves for webhooks live in the inventory service and repo, and no stock SQL is outside `inventory.repo.ts`. Both required tests pass 5 runs in a row (4 tests in total), and the typecheck passes. I also ran a throwaway script, not committed, that confirmed the other webhook rules: failed then succeeded, succeeded then failed, late payment with free units, late payment after someone else took them, a second late payment with a new event id, failed after expiry then succeeded, an active reservation past its time, two late payments racing for the last unit, and an unknown reservation. Stopped after Phase 4 for review.
 
 ---
+
+### User
+
+ok good, continue with 5 to 12. stop at the end.
+
+### Assistant
+
+Built Phases 5 to 12, one commit each, running the typecheck and tests before every commit. Phase 5: login, sessions, seed data (40 offers, two players, two drops that open a few minutes after seeding). Phase 6: offers API with search and filters. Phase 7: reservation, purchases and webhook routes, plus the HTTP version of the 200-request test. Phase 8: mock payment service, checkout and Docker for the backend. Phase 9: web app with login, countdown hook and offers page. Phase 10: reserve and pay flow, My purchases, and the web container. Phase 11: all remaining tests (shared 30, server 119, payments 12, web 67). Phase 12: README, final CLAUDE.md, and a full check from a wiped start (`docker compose down -v`, `up --build`, all tests, demo walkthrough). Fixed along the way: an empty JSON body on POST was rejected, container health checks used the wrong local address, and the Docker test image was missing the payments code. Stopped at the end as asked.
+
+---
