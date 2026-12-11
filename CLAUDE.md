@@ -4,11 +4,11 @@ A small store for limited in-game offer drops (hiring test task). Stack: React +
 
 ## How we work
 - **Read first.** Before every task, read `docs/requirements.md`, `docs/architecture.md`, `DECISIONS.md` (repo root) and `docs/PLAN.md`.
-- **One phase at a time.** Tell me your plan first and wait for my OK before writing code.
+- **One phase at a time, in order.** Do not wait for my OK between phases; I approved the plan in `docs/PLAN.md`. Stop after Phase 2 and after Phase 4 so I can review. If something is unclear, ask me.
 - **Tests only for risky parts**, right after their code, as `docs/PLAN.md` says. All other tests are written in Phase 11.
 - **Before you say a phase is done,** run the existing tests and the typecheck.
-- **When a phase is done,** tick its boxes in `docs/PLAN.md` and stop. I review and commit myself. Do not commit.
-- **Ask me first** before adding a package or changing anything already decided in the docs.
+- **When a phase is done,** tick its boxes in `docs/PLAN.md` and commit it yourself, one commit per phase, with a message that says what we did.
+- **Ask me first** before adding a package that `docs/architecture.md` does not name, or changing anything already decided in the docs.
 - **Log every exchange** in `AI_LOG.md` (repo root). Only add new entries at the end of the file. Copy my message exactly, word for word. Never change or delete older entries. Add the entry after the work succeeded: my message, then a short summary of what you did.
 - Keep replies short and plain.
 
