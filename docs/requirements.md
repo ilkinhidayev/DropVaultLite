@@ -126,7 +126,7 @@ The brief is silent on these. You approved each one. Question numbers are kept s
 
 | # | Topic | Agreed |
 |---|---|---|
-| Q1 | A succeeded webhook arrives after the reservation expired | If the units are still free, take them and confirm the order. If they were resold, do not confirm; mark the order "paid, not fulfilled — refund needed" and keep it visible in My purchases. Never oversell. |
+| Q1 | A succeeded webhook arrives after the reservation expired | If the units are still free, take them and confirm the order. If they were resold, do not confirm; mark the order "Paid, needs refund" and keep it visible in My purchases. Never oversell. |
 | Q2 | Purchase statuses | Pending (reserved, awaiting payment), Confirmed, Failed, Expired, plus the Q1 case. |
 | Q3 | What shows in My purchases | Pending, failed and expired reservations show too, with their status. The brief asks for a status column, which only makes sense if more than "confirmed" appears. |
 | Q4 | Player picks "fail" on the pay page | Units are released right away. Holding them for a failed payment only blocks other players. |
@@ -138,13 +138,10 @@ The brief is silent on these. You approved each one. Question numbers are kept s
 | Q11 | Login mechanism | Seeded username and password, with a simple session token. Nothing beyond what the brief needs. |
 | Q12 | Currency and amount | One display currency; amount = price × quantity. No real money moves. |
 | Q14 | Which actions require login | Reserving, checkout and My purchases need a logged-in player. Browsing offers needs no login. The webhook is called by the mock provider, so it is not a player action. (The brief only says login with 2 seeded players, and that a player cannot see another player's purchases.) |
+| Q9 | Mock payment provider | A separate tiny service in its own container. It calls the backend webhook over real HTTP. Details in `architecture.md`. |
+| Q13 | Controlled clock in tests | One replaceable `Clock`. All time checks and written timestamps use it; SQL never uses the database's own `now()`. Details in `architecture.md`. |
+| Q15 | Recognizing a duplicate webhook | A unique `eventId` per payment outcome, remembered by the backend, plus one order per reservation as a second guard. Details in `architecture.md`. |
 
 ## 6. Open questions
 
-Not decided yet. All three are for the architecture step.
-
-| # | Question | Proposal |
-|---|---|---|
-| Q9 | Is the mock provider a separate process or part of the backend? | To decide with you in the architecture step. Either way it must call the webhook over HTTP, so the real path is exercised. |
-| Q13 | How does the test control the clock? | The code reads time from one replaceable clock instead of the system clock. This is a design choice, so we confirm it in the architecture step. |
-| Q15 | How is a duplicate webhook recognized? (The brief only says a duplicate must not create a second order.) | Each payment outcome carries a unique event ID from the provider. The backend remembers processed IDs and ignores repeats. As a second guard, one reservation can produce at most one order, so even a repeat with a new ID cannot create a second one. For the architecture step. |
+None at the moment.

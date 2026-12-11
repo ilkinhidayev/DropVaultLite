@@ -128,3 +128,67 @@ now commit what we have with the correct comments, as describe what we did until
 Committed the docs reorganization and the requirements document, with a message describing the work since the first commit.
 
 ---
+
+### User
+Ok, requirements are done. Now let's do the architecture. read docs/requirements.md and write docs/architecture.md. No code yet.
+First the stack. For each part (backend framework, database, how we connect to the database, validation, tests, how the frontend loads data) give me 2-3 options, what you pick and why. We have to use React + TypeScript and Node + TypeScript, and everything should run with docker compose. The most important thing for me is that stock stays correct when 200 requests come at the same time.
+
+For the structure, I want it clean and simple
+- In the server, routes just handle the request. The business logic goes in services, and database code stays in one place. I want all stock logic in one place only.
+- A shared folder for types, so server and web use the same ones and we don't write them twice. 
+- In the web app, reusable components and hooks. For example, I want one countdown hook that works for both "drop opens in" and "reservation ends in".
+
+also add: 
+- The data model: tables, main columns, constraints. Keep prices in cents and times in UTC
+- A small table with the reservation and order statuses: which status can go to which, and which ones are final. If two webhooks come with different results, the first final one should win..
+- The list of API endpoints.
+- Your answers for the open questions Q9, Q13 and Q15.
+-Performance, but only what we really need here: indexes for the filters, filtering on the server side. Don't use N+1 queries or cache, or extra infrastructure. 
+
+keep it simple
+
+### Assistant
+Read `docs/requirements.md` and wrote `docs/architecture.md` (draft for review): stack table with options and picks, inventory correctness approach, folder structure for shared/server/web/payments, data model, status tables, API endpoints, answers to Q9, Q13 and Q15, and a short performance section. No code. Not committed. Waiting for the user's review.
+
+---
+
+### User
+when you are done, stop and i will review it
+
+### Assistant
+Understood. I will stop after writing `docs/architecture.md` and wait for the review.
+
+---
+
+### User
+i approve the stack , payment service and answers for Q9, Q13, Q15.
+But:
+1. For "is the drop open?" and expiry, the SQL must not use the database now(). The time should come from our clock as a parameter, otherwise the tests can't control time.  make sure the document says this.
+2. If the payment comes late (after the reservation expired) there will be to conditiosn
+- 1 - if the units are still free, give them to the player and confirm the order. Use the same stock code as a normal reserve.
+- 2- if someone else already took them, don't confirm. Mark the order as "paid, needs refund".
+
+make sure document says this too
+
+### Assistant
+Updated `docs/architecture.md`: (1) a clear rule that "is the drop open", expiry and "webhook in time" all use the time passed in from our Clock, and SQL never uses the database's own now(); (2) the late-payment case now has two explicit conditions: units still free (same conditional stock code as a normal reserve, order confirmed) or already taken by someone else (order not confirmed, marked "Paid, needs refund"). Also moved Q9, Q13 and Q15 to Agreed assumptions in `docs/requirements.md` and aligned the Q1 wording. Not committed.
+
+---
+
+### User
+what happened here? why you couldn't update AI_LOG.md?
+
+(The user pasted tool output: the log append showed "No output" and two "Couldn't edit file" lines.)
+
+### Assistant
+The log append had worked. The two failed lines were my edits to `docs/architecture.md`, which used wrong parameter names; I retried them correctly and they went through. I had logged the summary before the edits succeeded, so from now on I write the log summary only after the work succeeds.
+
+---
+
+### User
+yes commit
+
+### Assistant
+Committed `docs/architecture.md`, the updated `docs/requirements.md` and `docs/AI_LOG.md`.
+
+---
