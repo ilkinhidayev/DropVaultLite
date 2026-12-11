@@ -353,8 +353,8 @@ Suggested commit message: "Add mock payment provider, checkout and docker compos
 - 9.7 When a countdown ends, the page refetches.
 
 **Done when**
-- [ ] Web typecheck passes.
-- [ ] Login and the offers page work against the running backend, including an upcoming drop that opens during the demo.
+- [x] Web typecheck passes.
+- [x] Login and the offers page work against the running backend, including an upcoming drop that opens during the demo.
 
 Suggested commit message: "Add web scaffold, login, countdown hook and offers page".
 

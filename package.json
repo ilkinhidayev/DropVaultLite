@@ -5,7 +5,8 @@
   "workspaces": [
     "shared",
     "server",
-    "payments"
+    "payments",
+    "web"
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",

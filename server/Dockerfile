@@ -4,6 +4,7 @@ COPY package.json package-lock.json tsconfig.base.json ./
 COPY shared/package.json shared/
 COPY server/package.json server/
 COPY payments/package.json payments/
+COPY web/package.json web/
 RUN npm ci --workspace shared --workspace server --include-workspace-root
 COPY shared shared
 COPY server server
