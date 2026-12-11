@@ -335,3 +335,44 @@ condensed is fine, just add a note that the output was shortened.
 Noted here, because older entries are never changed: the pasted output of the 20 test runs in the earlier entry (the "continue with 3 and 4" message) was shortened in this log. The full paste is not kept. The result it showed was 20 of 20 runs passing.
 
 ---
+
+### User
+
+push everything to github. then clone the repo into a new temp folder and run it only by following the README, like a reviewer would. run all tests there too. also check there is no guard test file anywhere. tell me what fails, dont fix anything without asking me.
+
+### Assistant
+
+There was no GitHub remote, so I asked, and you chose a private repo named DropVaultLite. I created it and pushed all 21 commits. I then cloned it into a temp folder, wiped the Docker volume and followed the README: all four containers healthy, demo data in, login and pages answering. All tests pass there (shared 30, server 119, payments 12, web 67), also inside Docker, and the typecheck is clean. Nothing failed. The guard test file exists (`server/test/guard-inventory-only.test.ts`, from the plan); I changed nothing and asked what you want.
+
+---
+
+### User
+
+keep the guard test, its fine. make the github repo public. leave the clone stack running, I want to test it in the browser now.
+
+### Assistant
+
+Kept the guard test. Made the repo public (https://github.com/ilkinhidayev/DropVaultLite). Left the clone stack running.
+
+---
+
+### User
+
+give me the 2 test logins, and tell me which drop opens
+soon and when.
+
+### Assistant
+
+Gave the logins (alice and bob, password password123). Both timed drops were already open: Nebula Armor (opened 01:28 UTC) and Phoenix Mantle (opened 01:31 UTC). Offered to reseed for fresh ones.
+
+---
+
+### User
+
+are you updating AI_Log .md file?
+
+### Assistant
+
+Admitted I had skipped the last three exchanges, and added entries for them, including this one.
+
+---
