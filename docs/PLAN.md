@@ -139,7 +139,7 @@ Suggested commit message: "Add database schema, clock and test helpers".
 
 **Done when**
 - [x] The no-oversell test passes.
-- [ ] **Manual stability check, done by you once:** run the no-oversell test about 20 times in a row from the terminal. This is not part of the test suite and is not automated.
+- [x] **Manual stability check, done by you once:** run the no-oversell test about 20 times in a row from the terminal. This is not part of the test suite and is not automated.
 - [x] No code outside `inventory.repo.ts` writes `offers.reserved` or `offers.sold`.
 - [x] Invariant helper reports clean after every test.
 
@@ -165,8 +165,8 @@ Suggested commit message: "Add inventory reserve and no-oversell test".
 - 3.3 Confirm step 1 of reserve (release overdue) handles several overdue holds at once.
 
 **Done when**
-- [ ] Typecheck passes.
-- [ ] Availability is correct with no reserve call and no timer (proved by the required test in Phase 4).
+- [x] Typecheck passes.
+- [x] Availability is correct with no reserve call and no timer (proved by the required test in Phase 4).
 
 Suggested commit message: "Add lazy expiry and availability calculation".
 
