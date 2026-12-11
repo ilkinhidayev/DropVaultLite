@@ -22,21 +22,61 @@ Also fixed, no real alternatives worth a table: Vite for the web app, React Rout
 The risk: 200 requests ask for the last units at the same time and each one reads "units are available".
 
 Options considered:
-1. **One atomic conditional update (pick).** A single SQL statement adds the quantity to `reserved` only if `reserved + sold + quantity <= stock_total` and the drop is open (`opens_at` is not later than the time our code passes in). It returns a row if it worked and nothing if not. PostgreSQL locks the offer row for the statement, so parallel requests queue up and each re-checks the condition after the previous one finishes.
-2. Lock the row (`SELECT … FOR UPDATE`), check in code, then update. Correct, but the lock is held across several round trips.
+1. **One atomic conditional update, nothing else.** A single statement adds the quantity to `reserved` only if `reserved + sold + quantity <= stock_total` and the drop is open. Simple, but lazy expiry (section below) needs "release overdue holds" to happen before the check. Two dependent steps cannot be one safe statement, and two requests releasing the same holds could collide or deadlock.
+2. **Lock the offer row first, then release overdue holds, then the conditional update (pick).** The lock lets one request at a time work on an offer. The conditional update and a CHECK constraint stay as extra protection.
 3. Optimistic version number with retry. Under 200 parallel requests most attempts would fail and retry.
 4. Redis counter or script. A second system that can disagree with the database.
 
-Choice: option 1. The default isolation level is enough because the check and the change are the same statement. Three safety nets: a CHECK constraint on the offer (`reserved >= 0`, `sold >= 0`, `reserved + sold <= stock_total`), the rule that only one module writes those counters (section 3), and an invariant check in the tests.
+Choice: option 2, in one short transaction at the default isolation level. Three layers protect the stock: the offer row lock, the conditional update, and a CHECK constraint on the offer (`reserved >= 0`, `sold >= 0`, `reserved + sold <= stock_total`). Only one module writes those counters (section 3), and the tests check an invariant.
 
-Trade-off we accept: every request for the same offer waits for the row, so one hot offer is processed one at a time. Each statement is very short, so 200 requests finish quickly.
+**Reserve, step by step** (plain SQL sketch; `$now` always comes from our `Clock`):
+
+```sql
+BEGIN;
+
+-- Step 0: lock the offer. Everyone else working on this offer waits here.
+SELECT id FROM offers WHERE id = $offer FOR UPDATE;
+
+-- Step 1: release holds whose time has passed (lazy expiry).
+UPDATE reservations
+   SET status = 'expired', resolved_at = $now
+ WHERE offer_id = $offer AND status = 'active' AND expires_at <= $now
+RETURNING quantity;
+-- if rows came back, give those units back:
+UPDATE offers SET reserved = reserved - $released_total WHERE id = $offer;
+
+-- Step 2: take the units, only if they fit and the drop is open.
+UPDATE offers
+   SET reserved = reserved + $qty
+ WHERE id = $offer
+   AND opens_at <= $now
+   AND reserved + sold + $qty <= stock_total
+RETURNING reserved, sold, stock_total;
+-- no row back: answer 409 (not_open or sold_out) and skip step 3.
+
+-- Step 3: record the hold.
+INSERT INTO reservations (offer_id, player_id, quantity, status, created_at, expires_at)
+VALUES ($offer, $player, $qty, 'active', $now, $expires_at);
+
+COMMIT;
+```
+
+**Why this is safe with 200 parallel requests**
+- **Expired holds stop counting in step 1.** It subtracts them from `reserved` before step 2 checks, in the same transaction, so step 2 only sees units that are really taken.
+- **Two requests can never take the same free units.** Step 0 lets one request at a time through for an offer. Even without the lock, step 2 is re-checked against the latest committed row, and the CHECK constraint refuses any oversell.
+- **Two requests can never release the same hold twice.** They cannot run step 1 together, and step 1 only touches reservations that are still `active`.
+- **Example, 20 units, 200 requests:** they queue at step 0 and go through one by one. The first 20 pass step 2. The other 180 find `reserved + sold + 1 > stock_total`, get no row back and answer `sold_out`. Exactly 20 reservations exist.
+- **One fixed lock order everywhere: the offer first, then its reservations.** Every operation that changes stock does this, including webhooks (they read the reservation without a lock to learn its offer, lock the offer, then lock the reservation). A fixed order means no deadlocks.
+
+Trade-off we accept: the lock is held for 3–4 short statements instead of one, and requests for the same offer run one at a time (they would queue on the offer row anyway). Waiting requests hold a pooled connection, so the pool (about 20) is the limit and the rest wait in the app; the request holding the lock already has its connection, so the pool cannot deadlock. If step 2 finds no room, we still commit step 1: releasing overdue holds is always correct.
 
 **Time rule (important).** SQL must never use the database's own clock (`now()`, `current_timestamp`). Every time check gets "now" from our `Clock` as a query parameter: "is the drop open?", "has the reservation expired?" and "did the webhook arrive in time?". Every timestamp we write (created_at, expires_at, resolved_at) comes from the same `Clock`. Without this, the tests could not control time.
 
-Expiry (the lifecycle, details go to `DECISIONS.md`):
-- **Lazy:** every reserve first expires the overdue reservations of that offer, in the same transaction. So a unit is available again the moment its window ends, with no waiting for a timer.
-- **Sweeper:** a timer (every few seconds) expires overdue reservations of all offers, so the offer list stays accurate even when nobody reserves.
-- Both call the same inventory function, so there is one expiry rule.
+Expiry (no timer, no background job; details in `DECISIONS.md`):
+- A reservation past `expires_at` stops holding units the moment its time passes, for every read and write.
+- **Writes** (reserve, webhook) release overdue holds of that offer first, inside the lock (step 1 above).
+- **Reads** calculate available units with the current time: `stock_total − sold − reserved + (quantity of this offer's active reservations with expires_at <= now)`. One query for the whole list, so the list is right at the exact second a hold ends, even if nobody has reserved since.
+- My purchases shows an `active` reservation past its time as "Expired".
 
 ## 3. Structure
 
@@ -63,7 +103,7 @@ clock.ts    the one place that tells the time
 - **Routes:** auth, offers, reservations, purchases, webhooks. Input is checked with the shared Zod schemas.
 - **Services:** auth, offers, inventory, checkout, webhook, purchases.
 - **Database code stays in `db/`.** Nothing outside `db/` writes SQL.
-- **All stock logic lives in one place:** `inventory.service` (the rules) and `db/inventory.repo` (its SQL). They are the only code that changes `offers.reserved`, `offers.sold` or a reservation's status. Their operations: reserve, expire overdue, confirm sale, release after failed payment, take units for a late payment. Reserve and late-payment take share the same conditional-take code (section 5). Other services (checkout, webhook) call these and never touch the counters themselves.
+- **All stock logic lives in one place:** `inventory.service` (the rules) and `db/inventory.repo` (its SQL). They are the only code that changes `offers.reserved`, `offers.sold` or a reservation's status. Their operations: reserve, expire overdue, confirm sale, release after failed payment, take units for a late payment. Reserve and late-payment take share the same conditional-take code (section 5). Every operation locks the offer row first (section 2). Other services (checkout, webhook) call these and never touch the counters themselves.
 - **Time:** services get a `Clock` and pass "now" into SQL as a parameter, for the open check, expiry and every written timestamp. SQL never calls the database's `now()` (see the time rule in section 2). This is what lets the tests control time (Q13).
 
 ### web/
@@ -112,7 +152,7 @@ PostgreSQL. All ids are UUIDs. All times are `timestamptz` (stored and sent as U
 |---|---|---|
 | active (shown as "Pending") | confirmed | succeeded webhook arrives before expires_at; units move from reserved to sold |
 | active | failed | failed webhook arrives; units are released right away (Q4) |
-| active | expired | expires_at passed; units are released |
+| active | expired | expires_at passed. Every read already treats it as expired; the units are released in the stored counters the next time anything touches that offer |
 
 Final: confirmed, failed, expired. Nothing leaves a final status.
 
@@ -140,7 +180,7 @@ Both are final.
 1. **The units are still free:** give them to the player and confirm the order (order `confirmed`).
 2. **Someone else already took them:** do not confirm. Mark the order "Paid, needs refund" (order `refund_needed`). The player sees it in My purchases.
 
-The check uses the same conditional-take code as a normal reserve: the same statement and the same rule, `reserved + sold + quantity <= stock_total`. The only difference is which counter it adds to: a normal reserve adds to `reserved`, a late payment adds straight to `sold`, because the money is already paid. If the statement changes no row, condition 2 applies. So the stock rules still hold in both cases. A second late `succeeded` with a new event_id cannot create a second order because of the unique reservation_id on orders.
+The check uses the same conditional-take code as a normal reserve: the same statement and the same rule, `reserved + sold + quantity <= stock_total`. The only difference is which counter it adds to: a normal reserve adds to `reserved`, a late payment adds straight to `sold`, because the money is already paid. It runs inside the same lock-first transaction and releases overdue holds first, so an expired hold cannot block it. If the statement changes no row, condition 2 applies. So the stock rules still hold in both cases. A second late `succeeded` with a new event_id cannot create a second order because of the unique reservation_id on orders.
 
 ## 6. API
 
@@ -174,14 +214,14 @@ The redirect back to the web app only shows the current status. It never confirm
 ## 7. Answers to open questions
 
 - **Q9, mock provider: a separate tiny service (`payments/`), not part of the backend.** It has its own container, and the webhook travels over real HTTP across the Docker network. This shows the backend trusts only the webhook. Cost: one more small container.
-- **Q13, controlled clock: one `Clock` object.** Services read time only from it and pass it into SQL as a parameter; SQL never uses the database's `now()`. Production uses the real clock; the test uses a fake one that it moves forward by hand. No waiting, same result every run. The expiry test moves the clock past `expires_at` and calls the expiry function.
+- **Q13, controlled clock: one `Clock` object.** Services read time only from it and pass it into SQL as a parameter; SQL never uses the database's `now()`. Production uses the real clock; the test uses a fake one that it moves forward by hand. No waiting, same result every run. The expiry test moves the clock past `expires_at` and checks that the units count as available again and that another player can reserve them; no expiry job has to run.
 - **Q15, duplicate webhook: event id plus one order per reservation.** The provider gives every payment outcome a unique `eventId`. In one transaction the backend records the id in `webhook_events`; if it already exists, nothing else happens. The unique `reservation_id` on `orders` is the second guard if a repeat ever arrives with a new id.
 
 ## 8. Performance (only what we need)
 
 - Filtering, search and the "live only" check run in SQL on the server. The web app does not filter lists itself.
 - One query for the offer list (available units are computed in the query) and one for My purchases (a join). No N+1.
-- Indexes: `offers(opens_at)`, `offers(game_id)`, `offers(category)`, `reservations(player_id, created_at)`, and a partial index on `reservations(expires_at)` where status is active (for the sweeper and lazy expiry). `orders.reservation_id` and `webhook_events.event_id` are indexed by their unique keys.
+- Indexes: `offers(opens_at)`, `offers(game_id)`, `offers(category)`, `reservations(player_id, created_at)`, and a partial index on `reservations(offer_id, expires_at)` where status is active (for releasing overdue holds and for the available-units calculation). `orders.reservation_id` and `webhook_events.event_id` are indexed by their unique keys.
 - Name search is a plain case-insensitive match with no index. With about 40 offers a full scan is instant. A trigram index is the fix if the list ever grows.
 - No pagination, no cache, no queue, no Redis. The database connection pool is sized so 200 parallel requests wait in line instead of failing.
 
@@ -195,5 +235,5 @@ The redirect back to the web app only shows the current status. It never confirm
 ## 10. Tests
 
 - **No oversell (FR-15):** the test creates its own players and an offer with 20 units, sends 200 parallel reserve requests, and expects exactly 20 successes. Then it checks stock is not below zero, sold + reserved is not above stock, and the offer's counters equal the sum of its active and confirmed reservations.
-- **Expiry and duplicate webhook (FR-16):** with the fake clock, reserve, move the clock past the window, expire, check the units are back and another player can reserve them. Then deliver the same succeeded webhook twice and expect one order and units sold once.
+- **Expiry and duplicate webhook (FR-16):** with the fake clock, reserve, move the clock past the window, check the units are back and another player can reserve them. Then deliver the same succeeded webhook twice and expect one order and units sold once.
 - Extra cases worth adding if time allows: late webhook with units still free (order `confirmed`), late webhook after someone else took the units (order `refund_needed`, stock rules still true), reserve before opening (409), `failed` then `succeeded` for the same reservation (first wins).

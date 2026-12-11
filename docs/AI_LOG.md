@@ -192,3 +192,42 @@ yes commit
 Committed `docs/architecture.md`, the updated `docs/requirements.md` and `docs/AI_LOG.md`.
 
 ---
+
+### User
+Not yet. First DECISIONS.md, then the build plan, then CLAUDE.md. Also rename claude.md to CLAUDE.md.
+
+write DECISIONS.md, based on architecture.md. The brief asks for three decisions
+
+1-Stock and parallel requests
+2. Reservation expiry: where it lives and how expiry happens
+3rd Webhooks: no double orders, and what happens with a late payment
+
+For each one: what options we looked at, what we picked, and what we give up with that choice. Keep each one short, around 5-10 lines.
+For expiry, make sure units come back even if nobody opens the page and nothing runs in the background. Tell me which way you pick and why.
+
+At the end add an empty "AI workflow" section. I'll write that part myself. When you're done, stop and I'll review it.
+
+### Assistant
+Renamed `claude.md` to `CLAUDE.md` (still empty). Wrote `docs/DECISIONS.md` with the three decisions (options, pick, what we give up) and an empty "AI workflow" section. For expiry I picked lazy expiry with no timer: a reservation past `expires_at` stops holding units for any read or write, so units come back with no background job. This conflicts with the sweeper in `architecture.md` section 2, which needs the user's approval to remove. Not committed. Stopped for review.
+
+---
+
+### User
+yes , tremove the sweeper. 
+
+One question before I approve. architecture.md says stock is protected by one atomic update on the offer row. With lazy expiry, how do the expired holds stop counting in that update? Please show me the reserve steps in plain SQL, step by step.
+
+I want to be sure it is still safe with 200 parallel requests, so two requests can never both take the same free units. If something needs to change, update both documents. Then stop.
+
+### Assistant
+Removed the sweeper from `docs/architecture.md`. Found that one atomic update alone is not enough with lazy expiry: overdue holds must be released before the check. Changed the pick to: lock the offer row first, release overdue holds, then the conditional update, with the CHECK constraint as a third layer, one fixed lock order (offer, then reservations). Added the plain SQL reserve steps and the 200-request walkthrough to `architecture.md` section 2, and rewrote decision 1 in `docs/DECISIONS.md` to match. Also updated the status table, indexes and the expiry test wording. Not committed. Stopped for review.
+
+---
+
+### User
+yes i approve. commit both documents and stop
+
+### Assistant
+Committed `docs/DECISIONS.md`, the updated `docs/architecture.md`, the `CLAUDE.md` rename and the log. Stopped.
+
+---
