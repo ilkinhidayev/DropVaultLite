@@ -404,3 +404,33 @@ you can save
 Saved the "AI workflow" section into `DECISIONS.md` exactly as shown, under the empty heading. Committed and pushed.
 
 ---
+
+### User
+
+did you commit between each phases/
+
+### Assistant
+
+Late entry. This message was sent earlier, after Phase 2, and was missed when it happened, so it is added here at the end because older entries are never changed. The answer then: yes, each phase had its own commit.
+
+---
+
+### User
+
+are you commiting between the phases
+
+### Assistant
+
+Late entry. This message was sent while I was working on Phase 11 and was missed when it happened, so it is added here at the end. The answer then: yes, one commit per phase, made after the tests and typecheck passed.
+
+---
+
+### User
+
+final check before I submit: go through section 5 of the brief and make sure everything is there and correct, the repo is public, everything is committed and pushed with real history, README has the run steps in 3 commands or less with test logins and what we cut, DECISIONS.md has the 3 decisions and the AI workflow, AI_LOG.md has all my prompts word for word and in order, and CLAUDE.md matches how we really worked. if something is missing in AI_LOG.md add it at the end, for anything else ask me first, then commit, push and give me a short ok/missing list.
+
+### Assistant
+
+Checked section 5 of the brief against the repo, the GitHub repo and the git history. Compared every message you sent with this log. Two messages were missing and were added above, as late entries at the end. Nothing else was changed. Open points were reported to you for a decision.
+
+---
