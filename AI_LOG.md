@@ -285,3 +285,11 @@ first commit everything
 Committed all pending changes: the stricter AI_LOG rule in `CLAUDE.md`, `DECISIONS.md` and `AI_LOG.md` moved to the repo root, and updated paths in `docs/PLAN.md`.
 
 ---
+
+### User
+lets start phase 0 from PLAN.md, follow CLAUDE.md
+
+### Assistant
+Read the docs and Phase 0 of `PLAN.md`, checked the machine (Node 22, npm 10, Docker 29 with Compose are installed). Per `CLAUDE.md`, presented my Phase 0 plan with the package list and two small questions, and am waiting for the user's OK before writing anything.
+
+---

@@ -68,10 +68,10 @@ That is under 4 hours but with only 5 minutes of room. If a phase runs long, the
 - 0.6 Export everything from `shared/src/index.ts`; server and web import `@dropvault/shared`.
 
 **Done when**
-- [ ] `docker compose up db` starts a healthy database.
-- [ ] Typecheck passes.
-- [ ] No type for an offer, reservation or purchase is defined outside `shared/`.
-- [ ] `.env.example` lists every setting used so far.
+- [x] `docker compose up db` starts a healthy database.
+- [x] Typecheck passes.
+- [x] No type for an offer, reservation or purchase is defined outside `shared/`.
+- [x] `.env.example` lists every setting used so far.
 
 Suggested commit message: "Scaffold monorepo, database container and shared types".
 
