@@ -231,8 +231,8 @@ Suggested commit message: "Add webhook handling, late payment and duplicate prot
   - `npm run reseed` resets and re-seeds.
 
 **Done when**
-- [ ] Login works by hand and the seed gives about 40 offers.
-- [ ] The test logins are written down for the README.
+- [x] Login works by hand and the seed gives about 40 offers.
+- [x] The test logins are written down for the README.
 
 Suggested commit message: "Add login, sessions and seed data".
 

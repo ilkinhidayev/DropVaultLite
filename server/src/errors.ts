@@ -35,3 +35,15 @@ export class NotFoundError extends AppError {
     super('not_found', 404, what);
   }
 }
+
+export class InvalidRequestError extends AppError {
+  constructor(message = 'The request is not valid.') {
+    super('invalid_request', 400, message);
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Please log in.') {
+    super('unauthorized', 401, message);
+  }
+}
