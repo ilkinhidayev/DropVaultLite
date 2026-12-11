@@ -376,3 +376,21 @@ are you updating AI_Log .md file?
 Admitted I had skipped the last three exchanges, and added entries for them, including this one.
 
 ---
+
+### User
+
+ok now lets write the AI workflow section in DECISIONS.md together. let me tell you how it went from my side, and you write it clean and organized, short and in simple words.
+
+how I set you up: I didnt start with code. first I made you write requirements, then architecture, then decisions, then the plan, and I reviewed and changed each one before we moved on. I asked you to add the brief section next to every requirement so nothing extra gets in. then we wrote CLAUDE.md with our rules. for the risky parts, stock and webhooks, I stopped you and reviewed them myself. the rest you built phase by phase with one commit each. I also used a separate claude chat as an advisor, to check your output and help me with prompts.
+
+where you were wrong: first you said one atomic update on the offer row is enough. then we picked lazy expiry, and I asked how expired holds stop counting inside that one update. you saw it didnt work, because expired holds were still in the reserved counter. so we changed it to lock the offer first, release expired holds, then check and take, all in one transaction. also to make sure the 200 test really catches oversell, I had you remove the stock check for a moment, the test failed, then we put it back.
+
+smaller things I caught: you added a rule that all pages need login, which the brief doesnt say, so I removed it. you edited AI_LOG.md after I said not to, and added some packages without asking. and the guard test stayed in the plan after I asked to remove it, in the end I kept it because it checks the stock in one place rule.
+
+only use what I told you here, dont add anything new. show me the text first before you save it.
+
+### Assistant
+
+Wrote a draft of the "AI workflow" section from only what you told me and showed it in the chat. Nothing was saved to `DECISIONS.md` yet; waiting for your approval.
+
+---
