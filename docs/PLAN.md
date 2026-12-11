@@ -258,8 +258,8 @@ Suggested commit message: "Add login, sessions and seed data".
 - 6.3 Routes: `GET /api/offers`, `GET /api/offers/:id`, `GET /api/games`.
 
 **Done when**
-- [ ] Every filter works by hand against the API.
-- [ ] The list is one query (checked by reading the repo).
+- [x] Every filter works by hand against the API.
+- [x] The list is one query (checked by reading the repo).
 
 Suggested commit message: "Add offers API with search and filters".
 

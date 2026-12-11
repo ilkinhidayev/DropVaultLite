@@ -5,7 +5,9 @@ import type { Pool } from './db/pool.js';
 import { createRequireAuth } from './plugins/auth.js';
 import { registerErrorHandler } from './plugins/errors.js';
 import { registerAuthRoutes } from './routes/auth.routes.js';
+import { registerOfferRoutes } from './routes/offers.routes.js';
 import { createAuthService } from './services/auth.service.js';
+import { createOffersService } from './services/offers.service.js';
 
 export interface AppDeps {
   pool: Pool;
@@ -24,7 +26,10 @@ export function buildApp({ pool, clock, logger = false }: AppDeps): FastifyInsta
   const auth = createAuthService({ pool, clock });
   const requireAuth = createRequireAuth(auth);
 
+  const offers = createOffersService({ pool, clock });
+
   registerAuthRoutes(app, { auth, requireAuth });
+  registerOfferRoutes(app, { offers });
 
   return app;
 }
